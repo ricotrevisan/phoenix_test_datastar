@@ -203,7 +203,7 @@ defmodule PhoenixTestDatastar.ActionsTest do
       assert action.raw_url == "location.pathname.replace(/\\/+$/, '') + '/_event/wire_check'"
     end
 
-    test "parses event(\"remove\", verb: :delete) expression" do
+    test "parses a hand-written @delete page event expression" do
       expression = "@delete(location.pathname.replace(/\\/+$/, '') + '/_event/remove')"
 
       assert {:ok, [action]} = Actions.parse(expression)
@@ -457,8 +457,21 @@ defmodule PhoenixTestDatastar.ActionsTest do
       assert resolve(expression, %{}, "/") == {:post, "/_event/save"}
     end
 
-    test "Dstar.Page.Helpers.event/2 percent-encodes the event and honours :verb" do
-      expression = Dstar.Page.Helpers.event("remove item/1.(x)", verb: :delete)
+    test "Dstar.Page.Helpers.event/2 percent-encodes the event" do
+      expression = Dstar.Page.Helpers.event("remove item/1.(x)")
+
+      assert resolve(expression, %{}, "/items") ==
+               {:post, "/items/_event/remove%20item%2F1%2E%28x%29"}
+    end
+
+    # Dstar 1.0 makes page and component events POST-only, so the helper no
+    # longer builds another verb. An app can still write one by hand for a
+    # route it defines itself.
+    test "a page event URL under another verb resolves the same way" do
+      expression =
+        "remove item/1.(x)"
+        |> Dstar.Page.Helpers.event()
+        |> String.replace_prefix("@post(", "@delete(")
 
       assert resolve(expression, %{}, "/items") ==
                {:delete, "/items/_event/remove%20item%2F1%2E%28x%29"}
@@ -527,9 +540,15 @@ defmodule PhoenixTestDatastar.ActionsTest do
     end
 
     test "Dstar.Component event/2 uses <body data-ds-base>" do
-      expression = WidgetComponent.event("ping!", verb: :patch)
+      expression = WidgetComponent.event("ping!")
 
       assert resolve(expression, %{}, "/", ds_base: "/acme/ds/") ==
+               {:post, "/acme/ds/#{@widget}/ping%21"}
+
+      # The same URL under a verb the app routes itself.
+      patched = String.replace_prefix(expression, "@post(", "@patch(")
+
+      assert resolve(patched, %{}, "/", ds_base: "/acme/ds/") ==
                {:patch, "/acme/ds/#{@widget}/ping%21"}
     end
 

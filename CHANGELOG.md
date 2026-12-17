@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The test suite runs against dstar 0.4.1, and passes against dstar's `main`
+  as of 2026-12-16 (what 1.0 will be). The driver needed no change, so
+  0.0.3 already works with both.
+- Two tests asked `event/2` for a `:verb` other than `:post`, which dstar 1.0
+  rejects for page and component events. They now check a hand-written
+  `@delete` and `@patch` on the same URLs.
+
 ## 0.0.3
 
 ### Added

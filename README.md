@@ -410,8 +410,11 @@ browser, including the expressions dstar renders:
 | `Dstar.Page.Helpers.connect/1` (`include_search:`) | The session's current path (and query string) |
 | `Dstar.Component` `event/2` | `<body data-ds-base>`, defaulting to `/ds` |
 
-Both the dstar 0.3 URL shapes (double-quoted, percent-encoded literals) and the
-older 0.1/0.2 shapes are supported. A URL expression the driver can't resolve
+Both the URL shapes dstar has rendered since 0.3 (double-quoted,
+percent-encoded literals) and the older 0.1/0.2 shapes are supported. The
+test suite runs against dstar 0.4.1 and also passes against dstar's `main`
+as of 2026-12-16, which is what 1.0 will be. The driver does not depend on
+dstar itself, so it does not limit which version your app uses. A URL expression the driver can't resolve
 raises an `ArgumentError` rather than dispatching a garbage path.
 
 If you interpolate dstar helpers into hand-written HTML strings, HTML-escape
